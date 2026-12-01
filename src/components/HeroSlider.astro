@@ -158,11 +158,13 @@ const cookie =
     box-sizing: border-box;
   }
 
-  /* Parallax: JS sets --px/--py (pointer, -1..1) and --sp (scroll, 0..1); each layer scales by its --d. */
+  /* Parallax: JS sets --px/--py (pointer, -1..1) and --sp (scroll, 0..1); each layer scales by its --d.
+     --ds (defaults to --d) is the scroll depth; it's 0 for in-flow layers whose neighbours don't
+     move with them, so scrolling can't push them into the text beside them. */
   .hs-layer {
     transform: translate3d(
       calc(var(--px, 0) * var(--d) * 34px),
-      calc(var(--py, 0) * var(--d) * 26px + var(--sp, 0) * var(--d) * 220px),
+      calc(var(--py, 0) * var(--d) * 26px + var(--sp, 0) * var(--ds, var(--d)) * 220px),
       0
     );
     will-change: transform;
@@ -284,6 +286,8 @@ const cookie =
   .hs-words {
     display: grid;
     margin-bottom: var(--space-6);
+    /* Scroll travel (--ds × 220px) must stay under margin-bottom so the word never reaches the caption */
+    --ds: 0.1; /* 22px max < 24px gap */
   }
   .hs-word {
     grid-area: 1 / 1;
@@ -500,6 +504,7 @@ const cookie =
     }
     .hs-carousel {
       height: min(62svh, 560px);
+      --ds: 0; /* stacked above the text, so it can't drift down into the word */
     }
     .hs-track {
       --peek: 40px;
@@ -511,6 +516,7 @@ const cookie =
     }
     .hs-words {
       margin-bottom: var(--space-4);
+      --ds: 0.07; /* 15.4px max < 16px gap */
     }
     .hs-word {
       font-size: min(19vw, 9rem);
